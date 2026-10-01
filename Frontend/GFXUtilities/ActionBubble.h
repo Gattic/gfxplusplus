@@ -42,7 +42,7 @@ public:
 #ifdef _MSC_VER
 	static double AB_DEFAULT_RADIUS;
 #else
-	const static double AB_DEFAULT_RADIUS = 20.0f;
+	static constexpr double AB_DEFAULT_RADIUS = 20.0f;
 #endif
 
 	const static int ACTION_BUY = 0;

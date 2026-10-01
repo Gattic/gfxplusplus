@@ -144,7 +144,7 @@ public:
 	#ifdef GFX_HAVE_SDL2
 	SDL_Renderer* getRenderer();
 	#endif
-	GfxRenderer* getDraw() { return draw; }
+	GfxRenderer* getDraw() { return draw.get(); }
 	RenderBackend getRenderBackend() const { return renderBackend; }
 
 	// GFX Utils

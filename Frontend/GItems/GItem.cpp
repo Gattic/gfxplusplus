@@ -215,20 +215,20 @@ EventTracker* GItem::processEvents(gfxpp* cGfx, GPanel* parentPanel, GfxEvent ev
 	eventsStatus->reset();
 
 	if (!cGfx)
-		return eventsStatus;
+		return eventsStatus.get();
 
 	if (!parentPanel)
-		return eventsStatus;
+		return eventsStatus.get();
 
 	if (!visible)
-		return eventsStatus;
+		return eventsStatus.get();
 
 	// Only mouse-like events need recursive dispatch to sub-items.
 	// Key events are handled strictly by the focused item and should not walk the UI tree.
 	const bool isMouseEvent = (event.type == GFX_MOUSEBUTTONDOWN) || (event.type == GFX_MOUSEBUTTONUP) ||
 					  (event.type == GFX_MOUSEMOTION) || (event.type == GFX_MOUSEWHEEL);
 	if (isMouseEvent)
-		processSubItemEvents(cGfx, eventsStatus, parentPanel, event, mouseX, mouseY);
+		processSubItemEvents(cGfx, eventsStatus.get(), parentPanel, event, mouseX, mouseY);
 
 	// Dont want to toggle dropdowns all the time
 	bool dropdownToggle = false;
@@ -237,38 +237,38 @@ EventTracker* GItem::processEvents(gfxpp* cGfx, GPanel* parentPanel, GfxEvent ev
 
 	//
 	if (event.type == GFX_MOUSEBUTTONDOWN)
-		onMouseDownHelper(cGfx, eventsStatus, parentPanel, mouseX, mouseY, dropdownToggle);
+		onMouseDownHelper(cGfx, eventsStatus.get(), parentPanel, mouseX, mouseY, dropdownToggle);
 	else if (event.type == GFX_MOUSEBUTTONUP)
-		onMouseUpHelper(cGfx, eventsStatus, parentPanel, mouseX, mouseY, dropdownToggle);
+		onMouseUpHelper(cGfx, eventsStatus.get(), parentPanel, mouseX, mouseY, dropdownToggle);
 	else if (event.type == GFX_MOUSEMOTION)
 	{
-		onMouseMotionHelper(cGfx, eventsStatus, parentPanel, mouseX, mouseY, dropdownToggle);
+		onMouseMotionHelper(cGfx, eventsStatus.get(), parentPanel, mouseX, mouseY, dropdownToggle);
 	}
 	else if (event.type == GFX_MOUSEWHEEL)
 	{
 		if (event.wheel.y > 0)
 		{
 			// Scroll down
-			onMouseWheelHelper(cGfx, eventsStatus, parentPanel, mouseX, mouseY, SCROLL_DOWN,
+			onMouseWheelHelper(cGfx, eventsStatus.get(), parentPanel, mouseX, mouseY, SCROLL_DOWN,
 						   dropdownToggle);
 		}
 		else if (event.wheel.y < 0)
 		{
 			// Scroll up
-			onMouseWheelHelper(cGfx, eventsStatus, parentPanel, mouseX, mouseY, SCROLL_UP,
+			onMouseWheelHelper(cGfx, eventsStatus.get(), parentPanel, mouseX, mouseY, SCROLL_UP,
 						   dropdownToggle);
 		}
 
 		if (event.wheel.x > 0)
 		{
 			// Scroll right
-			onMouseWheelHelper(cGfx, eventsStatus, parentPanel, mouseX, mouseY, SCROLL_RIGHT,
+			onMouseWheelHelper(cGfx, eventsStatus.get(), parentPanel, mouseX, mouseY, SCROLL_RIGHT,
 						   dropdownToggle);
 		}
 		else if (event.wheel.x < 0)
 		{
 			// Scroll left
-			onMouseWheelHelper(cGfx, eventsStatus, parentPanel, mouseX, mouseY, SCROLL_LEFT,
+			onMouseWheelHelper(cGfx, eventsStatus.get(), parentPanel, mouseX, mouseY, SCROLL_LEFT,
 						   dropdownToggle);
 		}
 	}
@@ -277,17 +277,17 @@ EventTracker* GItem::processEvents(gfxpp* cGfx, GPanel* parentPanel, GfxEvent ev
 		GfxKeycode keyPressed = event.key.keysym.sym;
 		Uint16 keyModPressed = event.key.keysym.mod;
 		// Send a key press to the focused ui element
-		onKeyDownHelper(cGfx, eventsStatus, parentPanel, keyPressed, keyModPressed);
+		onKeyDownHelper(cGfx, eventsStatus.get(), parentPanel, keyPressed, keyModPressed);
 	}
 	else if (event.type == GFX_KEYUP)
 	{
 		GfxKeycode keyPressed = event.key.keysym.sym;
 		Uint16 keyModPressed = event.key.keysym.mod;
 		// Send a key release to the focused ui element
-		onKeyUpHelper(cGfx, eventsStatus, parentPanel, keyPressed, keyModPressed);
+		onKeyUpHelper(cGfx, eventsStatus.get(), parentPanel, keyPressed, keyModPressed);
 	}
 
-	return eventsStatus;
+	return eventsStatus.get();
 }
 
 bool GItem::isDropdown() const

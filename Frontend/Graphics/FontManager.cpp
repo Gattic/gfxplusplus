@@ -79,14 +79,14 @@ void FontManager::cleanup(bool isOpenGL)
 
 GFont* FontManager::getDefaultFont()
 {
-	return cFont;
+	return cFont.get();
 }
 
 GFont* FontManager::getFontByColor(int fontColor)
 {
 	std::map<int, shmea::GPointer<GFont> >::iterator it = graphicsFonts.find(fontColor);
 	if (it != graphicsFonts.end())
-		return it->second;
+		return it->second.get();
 	return NULL;
 }
 
