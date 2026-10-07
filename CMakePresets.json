@@ -9,7 +9,10 @@
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Release",
                 "CMAKE_INSTALL_PREFIX": "$env{HOME}/.local",
-                "CMAKE_PREFIX_PATH": "$env{HOME}/.local"
+                "CMAKE_PREFIX_PATH": "$env{HOME}/.local",
+                "DEV_MODE": "OFF",
+                "ENABLE_OPENGL": "ON",
+                "ENABLE_SDL2": "OFF"
             },
             "condition": {
                 "type": "notEquals",
@@ -55,6 +58,43 @@
             "cacheVariables": {
                 "DEV_MODE": "ON"
             }
+        },
+        {
+            "name": "linux-sdl2",
+            "inherits": "linux-release",
+            "cacheVariables": {
+                "ENABLE_OPENGL": "OFF",
+                "ENABLE_SDL2": "ON"
+            }
+        },
+        {
+            "name": "linux-both",
+            "inherits": "linux-release",
+            "cacheVariables": {
+                "ENABLE_OPENGL": "ON",
+                "ENABLE_SDL2": "ON"
+            }
+        },
+        {
+            "name": "linux-dev",
+            "inherits": "linux-release",
+            "cacheVariables": {
+                "DEV_MODE": "ON"
+            }
+        },
+        {
+            "name": "linux-dev-sdl2",
+            "inherits": "linux-sdl2",
+            "cacheVariables": {
+                "DEV_MODE": "ON"
+            }
+        },
+        {
+            "name": "linux-dev-both",
+            "inherits": "linux-both",
+            "cacheVariables": {
+                "DEV_MODE": "ON"
+            }
         }
     ],
     "buildPresets": [
@@ -73,6 +113,26 @@
         {
             "name": "windows-dev",
             "configurePreset": "windows-dev"
+        },
+        {
+            "name": "linux-sdl2",
+            "configurePreset": "linux-sdl2"
+        },
+        {
+            "name": "linux-both",
+            "configurePreset": "linux-both"
+        },
+        {
+            "name": "linux-dev",
+            "configurePreset": "linux-dev"
+        },
+        {
+            "name": "linux-dev-sdl2",
+            "configurePreset": "linux-dev-sdl2"
+        },
+        {
+            "name": "linux-dev-both",
+            "configurePreset": "linux-dev-both"
         }
     ]
 }

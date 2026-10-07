@@ -40,88 +40,48 @@ See the [Windows](#windows-build) section below.
 
 ---
 
-## Linux Build
+## Linux build and package tests
 
-### Compilation (prod)
+Use CMake 3.25 or newer for the presets, Make, a C++23 compiler, and FreeType
+headers. Build and install sibling ShmeaDB first. OpenGL builds require OpenGL
+and GLFW development packages; SDL2 builds require SDL2, SDL2_ttf, SDL2_image,
+and pkg-config development packages. On Fedora the SDL packages are
+`SDL2-devel SDL2_ttf-devel SDL2_image-devel`; on Debian they are
+`libsdl2-dev libsdl2-ttf-dev libsdl2-image-dev`.
 
-Requires shmea to be installed (`make install` from ShmeaDB).
+From the repository root:
 
-```
-mkdir build
-cd build
-cmake ..
-make
-```
-
-Or using presets:
-```
-cmake --preset linux-release
-cmake --build --preset linux-release
-```
-
-### Compilation (dev)
-
-Dev mode copies shmea headers from the ShmeaDB source tree into `include/` so they stay in sync. Shmea must still be installed for linking.
-
-```
-mkdir build
-cd build
-cmake .. -DDEV_MODE=ON
-make
+```sh
+bash build-and-install.sh                 # OpenGL/GLFW (default)
+bash build-and-install.sh sdl2            # SDL2 only
+bash build-and-install.sh both            # both backends
+bash dev-build.sh                         # OpenGL, source Shmea headers
+bash dev-build.sh sdl2                    # SDL2, source Shmea headers
+bash dev-build.sh both                    # both, source Shmea headers
 ```
 
-By default, `SHMEA_SOURCE_DIR` points to `../ShmeaDB`. Override it if your ShmeaDB source is elsewhere:
-```
-cmake .. -DDEV_MODE=ON -DSHMEA_SOURCE_DIR=/path/to/ShmeaDB
-```
+Installed packages supply C++23, backend ABI definitions, dependency headers and
+libraries, and static component ordering. Consumers only need
+`find_package(gfxplusplus REQUIRED CONFIG)` and
+`target_link_libraries(app PRIVATE gfxplusplus)`. The root convenience header is
+installed as `gfxplusplus/main.h`, leaving ShmeaDB's `main.h` intact.
+See [the package regression](tests/package-consumer/README.md) for consumer tests
+covering each backend.
 
-### Backend selection (SDL2 and/or OpenGL)
+All helpers accept quoted CMake `-DNAME=VALUE` overrides and stop on failure.
+For a custom dependency/install prefix, for example:
 
-The library can be built with either backend independently, or with both. You can control this in two ways:
-
-1) Via the helper script:
-```
-# Both backends (default)
-sh .configure.sh
-
-# SDL2 only
-sh .configure.sh sdl
-# or explicit toggles
-sh .configure.sh sdl=on opengl=off
-
-# OpenGL only
-sh .configure.sh opengl
-# or explicit toggles
-sh .configure.sh sdl=off opengl=on
-
-# Disable both (not useful for running the GUI, but supported)
-sh .configure.sh sdl=off opengl=off
+```sh
+bash build-and-install.sh -DCMAKE_INSTALL_PREFIX="$HOME/libs" -DCMAKE_PREFIX_PATH="$HOME/libs"
 ```
 
-2) Via CMake options directly:
-```
-mkdir build && cd build
-cmake -DENABLE_SDL2=ON -DENABLE_OPENGL=OFF ..   # SDL2 only
-cmake -DENABLE_SDL2=OFF -DENABLE_OPENGL=ON ..   # OpenGL only
-cmake -DENABLE_SDL2=ON -DENABLE_OPENGL=ON  ..   # Both (default)
-make -j$(nproc)
-```
-
-Notes:
-- When SDL2 is disabled, GUI-related targets (`Frontend/GUI`, `Frontend/GItems`, `Frontend/RUGraph`, `Frontend/GLayouts`) are not built.
-- When OpenGL is enabled, the OpenGL/GLFW text path is available.
-
-### Installation
-
-```
-make install
-```
-
-### Uninstall
-
-```
-make uninstall
-```
+When changing from an existing cached dependency, also pass
+`-Dshmea_DIR="$HOME/libs/share/shmea/cmake"`. Use
+`CMAKE_BUILD_PARALLEL_LEVEL=4` to adjust build concurrency (default: 8).
+Run helpers from any working directory; they resolve their own repository path.
+Builds reuse `build/` incrementally. Development headers for glades-ml and
+gfxplusplus live under `build/shmea-include/` and do not modify source `include/`
+folders. ShmeaDB still needs to be built and installed for linking.
 
 ---
 
@@ -156,7 +116,7 @@ With SDL2 backend:
 
 ### Dev build
 
-Copies shmea headers from the ShmeaDB source tree (expected at `..\ShmeaDB`) into `include/`. Shmea must still be installed for linking.
+Copies shmea headers from the ShmeaDB source tree (expected at `..\ShmeaDB`) into `build/shmea-include/`. Shmea must still be installed for linking.
 
 ```powershell
 .\dev-build.bat
@@ -168,7 +128,7 @@ Copies shmea headers from the ShmeaDB source tree (expected at `..\ShmeaDB`) int
 |---|---|---|
 | Shmea headers | From installed shmea | Copied from ShmeaDB source tree |
 | Shmea library | Installed (`shmea.dll`) | Installed (`shmea.dll`) |
-| `include/` folder | Not created | Created with fresh headers |
+| `build/shmea-include/` folder | Not created | Created with fresh headers |
 | Use case | CI, releases, end users | Active development |
 
-The `include/` directory is gitignored and regenerated on each dev configure.
+The `build/shmea-include/` directory is gitignored and updated on each dev configure.

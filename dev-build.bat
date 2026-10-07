@@ -6,7 +6,7 @@ setlocal enabledelayedexpansion
 ::   dev-build.bat              (VS 2022)
 ::   dev-build.bat 2019         (VS 2019)
 ::
-:: Dev mode copies shmea headers from ../ShmeaDB into include/
+:: Dev mode copies shmea headers from ../ShmeaDB into build/shmea-include/
 :: so they stay in sync with the source tree.
 
 set "VS_VER=2022"
@@ -161,7 +161,7 @@ echo.
 
 echo ============================================
 echo  Done! gfxplusplus dev build installed to %USERPROFILE%\gfxplusplus
-echo  Shmea headers copied to include\Backend\
+echo  Shmea headers copied to build\shmea-include\Backend\
 echo ============================================
 
 endlocal
