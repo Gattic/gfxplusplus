@@ -29,12 +29,13 @@
                 "CMAKE_BUILD_TYPE": "Release",
                 "CMAKE_C_COMPILER": "cl.exe",
                 "CMAKE_CXX_COMPILER": "cl.exe",
-                "CMAKE_INSTALL_PREFIX": "$env{USERPROFILE}/gfxplusplus",
-                "CMAKE_PREFIX_PATH": "$env{USERPROFILE}/shmea",
+                "CMAKE_INSTALL_PREFIX": "C:/GatticSDK",
+                "CMAKE_PREFIX_PATH": "C:/GatticSDK",
                 "CMAKE_TOOLCHAIN_FILE": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
                 "CMAKE_MSVC_RUNTIME_LIBRARY": "MultiThreadedDLL",
                 "ENABLE_OPENGL": "ON",
-                "ENABLE_SDL2": "OFF"
+                "ENABLE_SDL2": "OFF",
+                "DEV_MODE": "OFF"
             },
             "condition": {
                 "type": "equals",
@@ -56,7 +57,9 @@
             "displayName": "Windows Dev (MSVC, local shmea headers)",
             "inherits": "windows-release",
             "cacheVariables": {
-                "DEV_MODE": "ON"
+                "DEV_MODE": "ON",
+                "CMAKE_PREFIX_PATH": "$env{USERPROFILE}/dev/installed",
+                "CMAKE_INSTALL_PREFIX": "$env{USERPROFILE}/dev/installed"
             }
         },
         {
