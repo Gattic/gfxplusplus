@@ -1,4 +1,4 @@
-# gfxplusplus v0.59
+# gfxplusplus v0.60
 
 ## Discord
 
